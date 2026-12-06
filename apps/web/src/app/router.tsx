@@ -1,76 +1,89 @@
-import { Routes, Route } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
+import { Routes, Route, Navigate } from 'react-router-dom'
+import { Toaster } from 'react-hot-toast'
+import { Navbar } from '@/features/landing/components/Navbar'
+import { HeroSection } from '@/features/landing/components/HeroSection'
+import { FeaturesSection } from '@/features/landing/components/FeaturesSection'
+import { StatsSection } from '@/features/landing/components/StatsSection'
+import { AlgorithmsSection } from '@/features/landing/components/AlgorithmsSection'
+import { TechStackSection } from '@/features/landing/components/TechStackSection'
+import { FAQSection } from '@/features/landing/components/FAQSection'
+import { CTASection } from '@/features/landing/components/CTASection'
+import { Footer } from '@/features/landing/components/Footer'
+import { LoginPage } from '@/features/auth/pages/LoginPage'
+import { RegisterPage } from '@/features/auth/pages/RegisterPage'
+import { useAuthStore } from '@/features/auth/store/authStore'
+import { VisualizerPage } from '@/features/visualizer/pages/VisualizerPage'
+import { PlaygroundPage } from '@/features/playground/pages/PlaygroundPage'
+
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated } = useAuthStore()
+  if (!isAuthenticated) return <Navigate to="/auth/login" replace />
+  return <>{children}</>
+}
 
 function ComingSoonPage({ title }: { title: string }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="flex min-h-screen items-center justify-center"
-    >
+    <div className="flex min-h-screen items-center justify-center">
       <div className="text-center">
         <div className="mb-4 text-5xl">🚧</div>
         <h1 className="text-2xl font-bold text-gray-100">{title}</h1>
-        <p className="mt-2 text-gray-400">Coming in the next phase...</p>
+        <p className="mt-2 text-gray-400">Coming soon...</p>
       </div>
-    </motion.div>
+    </div>
   )
 }
 
 function HomePage() {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.6 }}
-      className="flex min-h-screen items-center justify-center p-4"
-    >
-      <div className="text-center">
-        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-brand-500/10 border border-brand-500/20">
-          <span className="text-4xl">⚡</span>
-        </div>
-
-        <h1 className="text-5xl font-extrabold tracking-tight text-gradient">
-          AlgoVision
-        </h1>
-
-        <p className="mt-4 max-w-md text-lg text-gray-400">
-          Interactive DSA Visualizer · Coding Playground · Interview Prep
-        </p>
-
-        <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/10 px-4 py-2 text-sm text-brand-400">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-brand-400" />
-          Phase 0 Complete — Foundation is live!
-        </div>
-
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          {[
-            { label: 'Visualizer',      href: '/visualizer' },
-            { label: 'Performance Lab', href: '/lab' },
-            { label: 'Quiz',            href: '/quiz' },
-            { label: 'Playground',      href: '/playground' },
-            { label: 'Dashboard',       href: '/dashboard' },
-          ].map(({ label, href }) => (
-            <a key={href} href={href} className="btn-secondary text-xs">
-              {label}
-            </a>
-          ))}
-        </div>
-      </div>
-    </motion.div>
+    <div className="bg-gray-950">
+      <Navbar />
+      <main>
+        <HeroSection />
+        <FeaturesSection />
+        <StatsSection />
+        <AlgorithmsSection />
+        <TechStackSection />
+        <FAQSection />
+        <CTASection />
+      </main>
+      <Footer />
+    </div>
   )
 }
 
 export function AppRouter() {
   return (
-    <Routes>
-      <Route path="/"           element={<HomePage />} />
-      <Route path="/visualizer" element={<ComingSoonPage title="Algorithm Visualizer" />} />
-      <Route path="/lab"        element={<ComingSoonPage title="Performance Lab" />} />
-      <Route path="/quiz"       element={<ComingSoonPage title="Quiz & Interview Mode" />} />
-      <Route path="/playground" element={<ComingSoonPage title="Coding Playground" />} />
-      <Route path="/dashboard"  element={<ComingSoonPage title="Dashboard" />} />
-    </Routes>
+    <>
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: '#1f2937',
+            color: '#f9fafb',
+            border: '1px solid #374151',
+          },
+          success: { iconTheme: { primary: '#10b981', secondary: '#f9fafb' } },
+          error: { iconTheme: { primary: '#ef4444', secondary: '#f9fafb' } },
+        }}
+      />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/auth/login" element={<LoginPage />} />
+        <Route path="/auth/register" element={<RegisterPage />} />
+        <Route path="/visualizer" element={<VisualizerPage />} />
+        <Route path="/lab" element={<ComingSoonPage title="Performance Lab" />} />
+        <Route path="/quiz" element={<ComingSoonPage title="Quiz" />} />
+        <Route path="/playground" element={<PlaygroundPage />} />
+        <Route
+  path="/dashboard"
+  element={
+    <ProtectedRoute>
+      <DashboardPage />
+    </ProtectedRoute>
+  }
+/>
+      </Routes>
+    </>
   )
 }
